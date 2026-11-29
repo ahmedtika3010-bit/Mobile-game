@@ -114,6 +114,20 @@ export function createApp(presence: Presence) {
   app.disable('x-powered-by');
   // Behind a hosting proxy (Render, Railway...), use the client's real IP.
   if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
+  // The web build may be hosted on another origin (e.g. Cloudflare Pages).
+  // Tokens travel in the Authorization header, never in cookies.
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && config.webOrigins.includes(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,PUT,DELETE,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'authorization,content-type,ngrok-skip-browser-warning');
+      res.setHeader('Access-Control-Max-Age', '600');
+      if (req.method === 'OPTIONS') return void res.status(204).end();
+    }
+    next();
+  });
   app.use(express.json({ limit: '256kb' }));
   app.use(express.text({ type: 'text/csv', limit: '5mb' }));
 

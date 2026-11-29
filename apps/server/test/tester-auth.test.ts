@@ -52,3 +52,20 @@ describe('tester sign-in', () => {
     expect((await api.call('POST', '/auth/tester', { code: 'SAHRA-FRIENDS', deviceKey: key('c') })).status).toBe(429);
   });
 });
+
+describe('web build on another origin', () => {
+  it('answers CORS only for listed origins', async () => {
+    config.webOrigins = ['https://sahra-test.pages.dev'];
+    const base = `http://localhost:${server.port}`;
+    const ok = await fetch(base + '/me', {
+      method: 'OPTIONS',
+      headers: { origin: 'https://sahra-test.pages.dev', 'access-control-request-method': 'GET', 'access-control-request-headers': 'authorization' },
+    });
+    expect(ok.status).toBe(204);
+    expect(ok.headers.get('access-control-allow-origin')).toBe('https://sahra-test.pages.dev');
+    expect(ok.headers.get('access-control-allow-headers')).toContain('authorization');
+    const other = await fetch(base + '/health', { headers: { origin: 'https://evil.example' } });
+    expect(other.headers.get('access-control-allow-origin')).toBeNull();
+    config.webOrigins = [];
+  });
+});

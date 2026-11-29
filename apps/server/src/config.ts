@@ -26,6 +26,11 @@ export const config = {
    * typing someone's name. Empty = disabled.
    */
   closedTestCode: (process.env.CLOSED_TEST_CODE ?? '').trim(),
+  /**
+   * Web origins allowed to call the API from a browser (the web build hosted
+   * elsewhere, e.g. https://sahra.pages.dev). Comma-separated; empty = none.
+   */
+  webOrigins: list(process.env.WEB_ORIGINS),
   accessTokenTtlSec: 15 * 60,
   refreshTokenTtlDays: 30,
   reconnectSeconds: 90,

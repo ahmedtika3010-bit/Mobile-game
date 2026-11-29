@@ -26,3 +26,6 @@ services:
         sync: false
       - key: CLOSED_TEST_CODE
         sync: false
+      # The web build's address on Cloudflare Pages, e.g. https://sahra.pages.dev
+      - key: WEB_ORIGINS
+        sync: false
